@@ -323,3 +323,30 @@ test('SF04 : après la résolution, le contact est affiché avec tous ses param�
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
 });
+
+// ---------------------------------------------------------------- Écarts du cahier de recettes
+
+/** Écrit un fichier temporaire, lance `import` dessus et retourne le code, les messages et le carnet. */
+async function importFile(name, content) {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'gl02-vcf-'));
+  try {
+    const file = path.join(tmpDir, name);
+    if (content !== undefined) fs.writeFileSync(file, content);
+    const carnet = new Carnet();
+    const io = makeIo([], true);
+    const code = await importAction(file, carnet, {}, io);
+    return { code, carnet, errors: io.errors.join('\n'), logs: io.logs.join('\n') };
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+}
+
+test('SF02 import : fichier introuvable ou non UTF-8 → code 2', async () => {
+  const missing = await importFile('absent.vcf');
+  assert.equal(missing.code, 2);
+  assert.match(missing.errors, /introuvable/);
+
+  const binary = await importFile('latin1.vcf', Buffer.from([0x42, 0xe9, 0xff, 0x0a]));
+  assert.equal(binary.code, 2);
+  assert.match(binary.errors, /UTF-8/);
+});

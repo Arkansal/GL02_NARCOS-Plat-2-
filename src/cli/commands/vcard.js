@@ -17,6 +17,7 @@ const { FileAccessError } = require('../../core/errors');
 const { normaliserTexte } = require('../../services/ViewService');
 const Carnet = require('../../core/Carnet');
 const { formatContact } = require('../format');
+const { EXIT } = require('../exit-codes');
 
 const EXPORT_USAGE = 'export (--all | --ids <id1,id2,...>) [--domain <d1,d2>] [-o <fichier.vcf>]';
 
@@ -34,14 +35,14 @@ async function readVcfFile(filePath) {
   try {
     buf = await fsp.readFile(filePath);
   } catch (err) {
-    if (err.code === 'ENOENT') throw new Error(`Fichier introuvable : ${filePath}`);
-    if (err.code === 'EISDIR') throw new Error(`"${filePath}" est un répertoire, pas un fichier.`);
-    throw new Error(`Impossible de lire "${filePath}" : ${err.message}`);
+    if (err.code === 'ENOENT') throw new FileAccessError(`Fichier introuvable : ${filePath}`, filePath, err);
+    if (err.code === 'EISDIR') throw new FileAccessError(`"${filePath}" est un répertoire, pas un fichier.`, filePath, err);
+    throw new FileAccessError(`Impossible de lire "${filePath}" : ${err.message}`, filePath, err);
   }
   try {
     return utf8Decoder.decode(buf);
-  } catch {
-    throw new Error(`Le fichier "${filePath}" n'est pas encodé en UTF-8 valide.`);
+  } catch (err) {
+    throw new FileAccessError(`Le fichier "${filePath}" n'est pas encodé en UTF-8 valide.`, filePath, err);
   }
 }
 
@@ -184,8 +185,9 @@ async function importAction(filePath, carnet, _options, io) {
   try {
     content = await readVcfFile(filePath);
   } catch (err) {
+    if (!(err instanceof FileAccessError)) throw err;
     io.error(`Erreur : ${err.message}`);
-    return 1;
+    return EXIT.FILE_ERROR;
   }
 
   let parsed;
