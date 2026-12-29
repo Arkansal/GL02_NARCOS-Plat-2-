@@ -336,10 +336,10 @@ async function exportAction(carnet, options = {}, io) {
     return 1;
   }
 
-  let outPath = options.output ? String(options.output).trim() : defaultExportFilename();
-  if (path.extname(outPath).toLowerCase() !== '.vcf') {
-    io.log(`Avertissement : extension incorrecte sur "${outPath}", ajout automatique de ".vcf".`);
-    outPath = `${outPath}.vcf`;
+  const requestedPath = options.output ? String(options.output).trim() : defaultExportFilename();
+  const outPath = withVcfExtension(requestedPath);
+  if (outPath !== requestedPath) {
+    io.log(`Avertissement : "${requestedPath}" n'a pas l'extension .vcf, le fichier sera nommé "${path.basename(outPath)}".`);
   }
 
   const toExport = [];

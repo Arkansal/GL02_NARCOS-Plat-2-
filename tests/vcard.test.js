@@ -402,3 +402,15 @@ test('SF03 export : withVcfExtension remplace l\'extension ou ajoute .vcf', () =
   assert.equal(withVcfExtension('export.12.2026'), 'export.12.2026.vcf');
   assert.equal(withVcfExtension('dossier.txt/contacts'), 'dossier.txt/contacts.vcf');
 });
+
+test('SF03 export : -o contacts.txt crée contacts.vcf avec un avertissement', async () => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'gl02-exp-'));
+  try {
+    const io = makeIo([], true);
+    assert.equal(await exportAction(sampleCarnet(), { all: true, output: path.join(tmpDir, 'contacts.txt') }, io), 0);
+    assert.deepEqual(fs.readdirSync(tmpDir), ['contacts.vcf']);
+    assert.match(io.logs.join('\n'), /Avertissement : .*sera nommé "contacts\.vcf"/);
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});
