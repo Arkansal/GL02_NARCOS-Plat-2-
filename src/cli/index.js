@@ -7,7 +7,8 @@
  *   node src/cli/index.js                      -> shell interactif, carnet vide
  *   node src/cli/index.js <fichier.txt>        -> charge le fichier BaseProspect puis ouvre le shell (SF08) ;
  *                                 si le chargement échoue, l'outil s'arrête avec un code d'erreur
- *   node src/cli/index.js <commande> [...]     -> exécute la commande puis ouvre le shell
+ *   node src/cli/index.js <commande> [...]     -> exécute la commande puis ouvre le shell ;
+ *                                 un `load` ou un `import` en échec arrête l'outil avec son code d'erreur
  *   node src/cli/index.js --help | --version   -> affiche l'aide ou la version et quitte
  *
  * Le shell lit aussi des commandes redirigées : `node src/cli/index.js < commandes.txt`.
@@ -47,10 +48,11 @@ async function main(argv, streams = {}) {
   try {
     if (first !== undefined) {
       // SF08 : on peut passer directement le fichier au lancement de l'outil.
-      const loads = !app.hasCommand(first) || first === 'load';
-      const { code } = await app.executeTokens(loads ? (app.hasCommand(first) ? argv : ['load', ...argv]) : argv);
-      // SF08 : fichier introuvable, illisible ou mal formé -> l'outil s'arrête net avec le code d'erreur.
-      if (loads && code !== 0) return code;
+      const isCommand = app.hasCommand(first);
+      const { code } = await app.executeTokens(isCommand ? argv : ['load', ...argv]);
+      // SF02, SF08 : fichier introuvable, illisible ou mal formé -> l'outil s'arrête net avec le code d'erreur.
+      const readsFile = !isCommand || first === 'load' || first === 'import';
+      if (readsFile && code !== 0) return code;
     }
 
     const shell = getReader();
