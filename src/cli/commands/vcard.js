@@ -13,7 +13,7 @@ const { isValidEmail, isValidPhone } = require('../../core/validation');
 const { parse, serialize } = require('../../parsers/VCardParser');
 const { findDuplicate, mergeContacts } = require('../../services/DuplicateManager');
 const { atomicWrite } = require('../../services/StorageService');
-const { FileAccessError } = require('../../core/errors');
+const { FileAccessError, ParseError } = require('../../core/errors');
 const { normaliserTexte } = require('../../services/ViewService');
 const Carnet = require('../../core/Carnet');
 const { formatContact } = require('../format');
@@ -194,8 +194,9 @@ async function importAction(filePath, carnet, _options, io) {
   try {
     parsed = parse(content);
   } catch (err) {
+    if (!(err instanceof ParseError)) throw err;
     io.error(`Erreur de format vCard : ${err.message}`);
-    return 1;
+    return EXIT.FORMAT_ERROR;
   }
 
   const operations = [];

@@ -350,3 +350,12 @@ test('SF02 import : fichier introuvable ou non UTF-8 → code 2', async () => {
   assert.equal(binary.code, 2);
   assert.match(binary.errors, /UTF-8/);
 });
+
+test('SF02 import : fichier vCard mal formé → code 3, rien n\'est importé', async () => {
+  const broken = await importFile('casse.vcf', 'BEGIN:VCARD\r\nVERSION:4.0\r\nFN:Jean DUPONT\r\n');
+  assert.equal(broken.code, 3);
+  assert.match(broken.errors, /Erreur de format vCard/);
+  assert.equal(broken.carnet.size, 0);
+
+  assert.equal((await importFile('vide.vcf', '')).code, 3);
+});
