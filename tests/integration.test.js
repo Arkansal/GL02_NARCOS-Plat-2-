@@ -193,3 +193,18 @@ test('SF03 : export sans sélection refusé par la CLI', () => {
   assert.match(res.err, /--all ou --ids/);
   assert.equal(res.code, 1);
 });
+
+test('SF02 : au lancement, un import en échec arrête l\'outil avec un code d\'erreur', () => {
+  const missing = runCli(['import', 'absent.vcf'], ['list']);
+  assert.equal(missing.code, 2);
+  assert.match(missing.err, /introuvable/);
+  assert.doesNotMatch(missing.out, /^> /m);
+
+  const broken = runCli(['import', path.join(DATA, 'contacts_invalide.vcf')], ['list']);
+  assert.equal(broken.code, 3);
+  assert.doesNotMatch(broken.out, /^> /m);
+
+  const ok = runCli(['import', path.join(DATA, 'contacts_valides.vcf')], ['o', 'exit', 'o']);
+  assert.equal(ok.code, 0, ok.err);
+  assert.match(ok.out, /^> /m);
+});
