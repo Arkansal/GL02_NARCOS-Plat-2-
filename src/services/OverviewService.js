@@ -4,7 +4,7 @@
 // Aucun affichage direct ici pour respecter la séparation métier / interface
 
 const { normaliserTexte } = require('./ViewService');
-const { formatDateFr } = require('./TimelineService');
+const { formatDateShort } = require('./TimelineService');
 
 const MAX_BAR_WIDTH = 22;
 
@@ -85,7 +85,7 @@ function getOverview(carnet, options) {
       count: contacts.length,
       percentage: 0,
       lastContactDate: lastDate,
-      lastContactFormatted: lastDate ? formatDateFr(lastDate) : '-',
+      lastContactFormatted: lastDate ? formatDateShort(lastDate) : '-',
       bar: '',
     });
   }
@@ -113,7 +113,7 @@ function getOverview(carnet, options) {
     totalContacts: totalContacts,
     totalDomains: stats.length,
     lastContactDate: globalLastDate,
-    lastContactFormatted: globalLastDate ? formatDateFr(globalLastDate) : '-',
+    lastContactFormatted: globalLastDate ? formatDateShort(globalLastDate) : '-',
   };
 }
 

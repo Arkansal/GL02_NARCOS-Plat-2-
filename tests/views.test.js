@@ -258,7 +258,7 @@ test('OverviewService : regroupement par domaine, tri décroissant, pourcentage 
 
   assert.equal(ov.totalContacts, 5);
   assert.equal(ov.totalDomains, 3);
-  assert.equal(ov.lastContactFormatted, '14/03/2025');
+  assert.equal(ov.lastContactFormatted, '14/03/25');
 
   // Électricité (2) et Informatique (2) avant Non classé (1), ordre alphabétique sur égalité
   assert.deepEqual(
@@ -273,8 +273,8 @@ test('OverviewService : regroupement par domaine, tri décroissant, pourcentage 
     ov.domains.map(function (d) { return d.percentage; }),
     [40, 40, 20]
   );
-  assert.equal(ov.domains[0].lastContactFormatted, '14/03/2025');
-  assert.equal(ov.domains[1].lastContactFormatted, '20/09/2024');
+  assert.equal(ov.domains[0].lastContactFormatted, '14/03/25');
+  assert.equal(ov.domains[1].lastContactFormatted, '20/09/24');
   assert.equal(ov.domains[2].lastContactFormatted, '-');
 
   // Vérification des barres ASCII (22 caractères max)
@@ -297,7 +297,7 @@ test('OverviewService : filtre --domain et formatage du tableau avec total', fun
   const texte = formatOverview(ov);
   assert.match(texte, /Informatique/);
   assert.match(texte, /100%/);
-  assert.match(texte, /20\/09\/2024/);
+  assert.match(texte, /20\/09\/24 /);
   assert.match(texte, /#{22}/);
   assert.match(texte, /Total/);
 
