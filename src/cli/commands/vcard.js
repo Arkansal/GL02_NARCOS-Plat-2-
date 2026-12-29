@@ -32,6 +32,17 @@ function defaultExportFilename(now = new Date()) {
   return `export_${date}_${time}.vcf`;
 }
 
+/**
+ * Nom de fichier en .vcf : une extension reconnaissable (.txt, .csv...) est remplacée, sinon .vcf est ajouté.
+ * Un suffixe comme ".2026" fait partie du nom : il est conservé.
+ */
+function withVcfExtension(filePath) {
+  const ext = path.extname(filePath);
+  if (ext.toLowerCase() === '.vcf') return filePath;
+  const replaced = ext === '.' || /^\.[a-z][a-z0-9]{0,4}$/i.test(ext);
+  return `${replaced ? filePath.slice(0, -ext.length) : filePath}.vcf`;
+}
+
 async function readVcfFile(filePath) {
   let buf;
   try {
@@ -401,5 +412,6 @@ module.exports = {
   makeDuplicateHook,
   importAction,
   exportAction,
+  withVcfExtension,
   defaultExportFilename,
 };

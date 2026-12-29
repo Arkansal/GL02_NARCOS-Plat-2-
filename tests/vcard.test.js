@@ -11,7 +11,7 @@ const Carnet = require('../src/core/Carnet');
 const { ParseError } = require('../src/core/errors');
 const VCardParser = require('../src/parsers/VCardParser');
 const DuplicateManager = require('../src/services/DuplicateManager');
-const { importAction, exportAction } = require('../src/cli/commands/vcard');
+const { importAction, exportAction, withVcfExtension } = require('../src/cli/commands/vcard');
 
 function makeIo(answers = [], confirmResult = true) {
   const logs = [];
@@ -391,4 +391,14 @@ test('SF02 import : extension autre que .vcf refusée, casse ignorée, fichier a
   const missing = await importFile('absent.txt', undefined);
   assert.equal(missing.code, 2);
   assert.match(missing.errors, /introuvable/);
+});
+
+test('SF03 export : withVcfExtension remplace l\'extension ou ajoute .vcf', () => {
+  assert.equal(withVcfExtension('contacts.vcf'), 'contacts.vcf');
+  assert.equal(withVcfExtension('contacts.VCF'), 'contacts.VCF');
+  assert.equal(withVcfExtension('contacts.txt'), 'contacts.vcf');
+  assert.equal(withVcfExtension('contacts'), 'contacts.vcf');
+  assert.equal(withVcfExtension('contacts.'), 'contacts.vcf');
+  assert.equal(withVcfExtension('export.12.2026'), 'export.12.2026.vcf');
+  assert.equal(withVcfExtension('dossier.txt/contacts'), 'dossier.txt/contacts.vcf');
 });
