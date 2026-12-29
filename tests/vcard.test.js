@@ -359,3 +359,18 @@ test('SF02 import : fichier vCard mal formé → code 3, rien n\'est importé', 
 
   assert.equal((await importFile('vide.vcf', '')).code, 3);
 });
+
+test('SF02 import : un fichier refusé donne la consigne de recommencer avec un .vcf et renvoie vers --help', async () => {
+  const cases = [
+    ['absent.vcf', undefined],
+    ['vide.vcf', ''],
+    ['latin1.vcf', Buffer.from([0x42, 0xe9, 0xff, 0x0a])],
+    ['prospects.vcf', '### Domaine : BTP\r\nNom : DURAND\r\n'],
+  ];
+  for (const [name, content] of cases) {
+    const res = await importFile(name, content);
+    assert.match(res.errors, /Recommencez avec un fichier au format \.vcf/, name);
+    assert.match(res.errors, /import --help/, name);
+    assert.equal(res.carnet.size, 0, name);
+  }
+});
