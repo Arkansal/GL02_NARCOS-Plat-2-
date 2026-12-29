@@ -21,6 +21,8 @@ const { EXIT } = require('../exit-codes');
 
 const EXPORT_USAGE = 'export (--all | --ids <id1,id2,...>) [--domain <d1,d2>] [-o <fichier.vcf>]';
 
+const IMPORT_HINT = 'Recommencez avec un fichier au format .vcf (vCard 4.0). Utilisez "import --help" pour plus de détails.';
+
 const utf8Decoder = new TextDecoder('utf-8', { fatal: true });
 
 function defaultExportFilename(now = new Date()) {
@@ -181,12 +183,20 @@ function makeDuplicateHook(io) {
  * Action CLI `import <fichier.vcf>` (SF02, SF04).
  */
 async function importAction(filePath, carnet, _options, io) {
+  // Un fichier absent reste signalé comme introuvable, quelle que soit son extension.
+  if (path.extname(filePath).toLowerCase() !== '.vcf' && fs.existsSync(filePath)) {
+    io.error(`Erreur de format : "${filePath}" n'est pas un fichier .vcf.`);
+    io.error(IMPORT_HINT);
+    return EXIT.FORMAT_ERROR;
+  }
+
   let content;
   try {
     content = await readVcfFile(filePath);
   } catch (err) {
     if (!(err instanceof FileAccessError)) throw err;
     io.error(`Erreur : ${err.message}`);
+    io.error(IMPORT_HINT);
     return EXIT.FILE_ERROR;
   }
 
@@ -196,6 +206,7 @@ async function importAction(filePath, carnet, _options, io) {
   } catch (err) {
     if (!(err instanceof ParseError)) throw err;
     io.error(`Erreur de format vCard : ${err.message}`);
+    io.error(IMPORT_HINT);
     return EXIT.FORMAT_ERROR;
   }
 
