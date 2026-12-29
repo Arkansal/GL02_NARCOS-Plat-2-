@@ -183,6 +183,13 @@ function makeDuplicateHook(io) {
  * Action CLI `import <fichier.vcf>` (SF02, SF04).
  */
 async function importAction(filePath, carnet, _options, io) {
+  // Un fichier absent reste signalé comme introuvable, quelle que soit son extension.
+  if (path.extname(filePath).toLowerCase() !== '.vcf' && fs.existsSync(filePath)) {
+    io.error(`Erreur de format : "${filePath}" n'est pas un fichier .vcf.`);
+    io.error(IMPORT_HINT);
+    return EXIT.FORMAT_ERROR;
+  }
+
   let content;
   try {
     content = await readVcfFile(filePath);

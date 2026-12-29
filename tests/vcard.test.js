@@ -374,3 +374,21 @@ test('SF02 import : un fichier refusé donne la consigne de recommencer avec un 
     assert.equal(res.carnet.size, 0, name);
   }
 });
+
+test('SF02 import : extension autre que .vcf refusée, casse ignorée, fichier absent toujours introuvable', async () => {
+  const card = vcard(['N:Test;Lea;;;', 'ORG:Acme', 'TITLE:Boss', 'EMAIL:lea@acme.fr', 'TEL:0102030405']);
+
+  const txt = await importFile('contacts.txt', card);
+  assert.equal(txt.code, 3);
+  assert.match(txt.errors, /n'est pas un fichier \.vcf/);
+  assert.match(txt.errors, /import --help/);
+  assert.equal(txt.carnet.size, 0);
+
+  const upper = await importFile('CONTACTS.VCF', card);
+  assert.equal(upper.code, 0);
+  assert.equal(upper.carnet.size, 1);
+
+  const missing = await importFile('absent.txt', undefined);
+  assert.equal(missing.code, 2);
+  assert.match(missing.errors, /introuvable/);
+});
