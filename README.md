@@ -68,7 +68,7 @@ Une commande peut aussi être donnée directement après `node src/cli/index.js`
 
 - Les valeurs avec espaces s'écrivent sans guillemets pour `--set`, `--add-note` et `--p` (`--set fonction Directeur commercial`). Des guillemets simples ou doubles servent pour les chemins qui contiennent des espaces.
 - Les questions posées par le logiciel (confirmations, doublons, champs manquants) s'adressent à l'utilisateur ; avec une entrée redirigée, elles lisent les lignes suivantes du fichier.
-- Code de sortie du programme : `0` si toutes les commandes ont réussi, `1` si l'une a échoué. Au lancement avec un fichier, le code de l'erreur est renvoyé (`2` fichier introuvable ou illisible, `3` format invalide).
+- Code de sortie du programme : `0` si toutes les commandes ont réussi, `1` si l'une a échoué. Au lancement avec un fichier, ou avec `import <fichier.vcf>`, le code de l'erreur est renvoyé (`2` fichier introuvable ou illisible, `3` format invalide).
 - `exit` (ou `quit`) demande confirmation s'il reste des modifications non sauvegardées.
 
 ## Aide intégrée
@@ -215,7 +215,7 @@ Seule la version `VERSION:4.0` est acceptée. Les propriétés qui ne figurent p
 import <fichier.vcf>
 ```
 
-1. Le fichier est lu en UTF-8 et analysé. Fichier introuvable, non UTF-8 ou structure invalide (ex. `END:VCARD` manquant) : message d'erreur avec le numéro de ligne, rien n'est importé, code de retour `1`.
+1. Le fichier est lu en UTF-8 et analysé. Fichier introuvable, non UTF-8 ou structure invalide (ex. `END:VCARD` manquant) : message d'erreur (avec le numéro de ligne pour une structure invalide) et rien n'est importé. Le code de retour est `2` si le fichier est introuvable ou illisible, `3` si sa structure est invalide. Au lancement direct (`node src/cli/index.js import <fichier.vcf>`), l'outil s'arrête avec ce code.
 2. Pour chaque fiche, les champs obligatoires (Nom, Prénom, Entreprise, Fonction, Email, Téléphone1) sont contrôlés. Si un champ manque, ou si un email ou un téléphone est mal formé, un avertissement apparaît et la question `Voulez-vous corriger cette fiche ? (o/n)` est posée. Avec `o`, chaque valeur est demandée (une valeur invalide est redemandée) ; une saisie vide, ou la réponse `n`, ignore la fiche.
 3. Chaque fiche est comparée aux contacts du carnet **et aux fiches précédentes du même fichier**. Il y a conflit si le téléphone (Téléphone1 ou 2), l'email, ou la combinaison Nom + Prénom est identique. Le logiciel demande alors `skip`, `overwrite` ou `merge` :
    - `skip` : l'ancien contact est conservé, la fiche entrante est ignorée.
@@ -358,7 +358,7 @@ Cette section liste uniquement les points où le comportement du logiciel diffè
 9. **Export : `--all` et `--ids` sont exclusifs, et `--domain` est ajouté** (SF03). Le cahier rend la sélection obligatoire mais ne dit pas si les deux peuvent être donnés ; on les refuse ensemble. L'option `--domain` n'existe pas dans la fiche SF03, mais l'objectif 2.2 prévoit un export « éventuellement filtré par domaine » : elle est facultative.
 10. **Propriétés vCard inconnues ignorées** (ABNF vCard). L'ABNF n'autorise que huit propriétés. Les fichiers exportés par un téléphone en contiennent d'autres (photo, adresse…) : elles sont ignorées au lieu de faire échouer l'import. La version doit rester `4.0`.
 11. **`list` n'est pas paginé** (SF01). La maquette se termine par `[Page 1/1]`. Tous les contacts sont affichés d'un coup et la mention `[Page 1/1]` est toujours affichée.
-12. **Au lancement avec un fichier invalide, l'outil s'arrête** (SF08). Le shell ne s'ouvre pas et le code de retour est `2` (fichier) ou `3` (format).
+12. **Au lancement avec un fichier invalide, l'outil s'arrête** (SF02, SF08). Le shell ne s'ouvre pas et le code de retour est `2` (fichier) ou `3` (format).
 
 ### Précisions sur les paramètres de la ligne de commande
 
