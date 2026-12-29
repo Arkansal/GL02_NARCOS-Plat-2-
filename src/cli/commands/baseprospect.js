@@ -16,8 +16,7 @@ const {
   InvalidContactsError,
 } = require('../../core/errors');
 const { askYesNo } = require('../prompt');
-
-const EXIT = Object.freeze({ OK: 0, CANCELLED: 0, FILE_ERROR: 2, FORMAT_ERROR: 3, EMPTY: 4, INVALID_DATA: 5 });
+const { EXIT } = require('../exit-codes');
 
 const defaultIO = {
   log: (...a) => console.log(...a),
