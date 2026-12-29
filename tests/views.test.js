@@ -398,3 +398,18 @@ test('SF06 : contact sans remarque datée → message d\'absence d\'historique',
   assert.match(texte, /Aucun historique d'interaction n'est disponible pour ce prospect/);
   assert.match(texte, /Total : 0 interaction\(s\)/);
 });
+
+// ================================================================ Cohérence des vues
+test('SF06 / SF09 : timeline et overview affichent la même date au même format', function () {
+  const carnet = new Carnet();
+  carnet.add({
+    nom: 'DURAND', prenom: 'Paul', entreprise: 'Acme', fonction: 'Chef', email: 'paul@acme.fr',
+    telephone1: '0102030405', domaine: 'BTP', remarque: '06/04/2023 : Contrat signé',
+  });
+  const timeline = formatTimeline(getTimeline(carnet, { all: true }));
+  const overview = formatOverview(getOverview(carnet, {}));
+  for (const texte of [timeline, overview]) {
+    assert.match(texte, /06\/04\/23/);
+    assert.doesNotMatch(texte, /06\/04\/2023/);
+  }
+});
