@@ -315,7 +315,7 @@ overview [--domain <d1,d2>]
 ```
 
 - Regroupe les contacts par domaine (les contacts sans domaine apparaissent dans `Non classé`).
-- Pour chaque domaine : nombre de contacts, pourcentage arrondi, date du dernier contact trouvé dans les remarques (`-` s'il n'y en a pas) et barre ASCII (`#`, 22 caractères au plus, 1 au minimum).
+- Pour chaque domaine : nombre de contacts, pourcentage arrondi, date du dernier contact trouvé dans les remarques (au format `JJ/MM/AA`, comme `timeline` ; `-` s'il n'y en a pas) et barre ASCII (`#`, 22 caractères au plus, 1 au minimum).
 - Les domaines sont triés par nombre de contacts décroissant, avec une ligne `Total` en bas.
 - `--domain D1,D2` limite la vue à certains domaines. Un domaine inconnu donne un avertissement, les autres restent affichés.
 - Carnet vide : message d'erreur (code `1`) qui suggère `load` ou `import`.
@@ -324,8 +324,8 @@ overview [--domain <d1,d2>]
 > overview
 Domaine      | Contacts |    % | Dernier contact | Répartition
 -------------+----------+------+-----------------+-----------------------
-Informatique |        3 |  25% | 06/04/2023      | ######################
-Électricité  |        2 |  17% | 14/03/2025      | ###############
+Informatique |        3 |  25% | 06/04/23        | ######################
+Électricité  |        2 |  17% | 14/03/25        | ###############
 ...
 ```
 
