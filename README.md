@@ -246,7 +246,7 @@ export (--all | --ids <id1,id2,...>) [--domain <d1,d2>] [-o <fichier.vcf>]
 - La sélection est obligatoire : `--all` (tout le carnet) ou `--ids` (liste d'identifiants), pas les deux. Sans sélection, ou avec un carnet vide, l'export est refusé avec un message d'erreur et le rappel de la syntaxe.
 - `--domain` (facultatif) ne garde que les contacts des domaines indiqués, avec ou sans `--ids`.
 - Les identifiants qui n'existent pas sont signalés par un avertissement.
-- `-o` donne le nom ou le chemin du fichier. Sans `-o`, le fichier s'appelle `export_AAAAMMJJ_HHMM.vcf` dans le répertoire courant. Si l'extension n'est pas `.vcf`, elle est ajoutée avec un avertissement.
+- `-o` donne le nom ou le chemin du fichier. Sans `-o`, le fichier s'appelle `export_AAAAMMJJ_HHMM.vcf` dans le répertoire courant. Si l'extension n'est pas `.vcf`, elle est remplacée avec un avertissement (`contacts.txt` devient `contacts.vcf`) ; sans extension, `.vcf` est ajouté.
 - Un contact auquel il manque un champ obligatoire est signalé (nom et champ manquant). Il faut choisir `exclure` (le contact n'est pas exporté), `forcer` (exporté tel quel) ou `saisir` (la valeur est demandée dans le terminal, et redemandée si elle est invalide).
 - Aucune écriture sans confirmation : le nombre de contacts et le chemin sont affichés avant la question `(o/N)` (SNF01). Le fichier est écrit de façon atomique (fichier temporaire, puis renommage).
 
