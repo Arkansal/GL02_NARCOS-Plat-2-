@@ -308,6 +308,13 @@ test('OverviewService : filtre --domain et formatage du tableau avec total', fun
   assert.equal(buildAsciiBar(0, 10), '');
 });
 
+test('OverviewService : la base des pourcentages est précisée seulement avec --domain', function () {
+  const carnet = makeSampleCarnet();
+  const mention = /Pourcentages calculés sur les domaines sélectionnés/;
+  assert.match(formatOverview(getOverview(carnet, { domains: ['informatique'] })), mention);
+  assert.doesNotMatch(formatOverview(getOverview(carnet, {})), mention);
+});
+
 // ================================================================ Intégration CLI (views.js + app.js)
 test('CLI views : listAction, timelineAction et overviewAction via createApp', async function () {
   const io = makeFakeIO();
