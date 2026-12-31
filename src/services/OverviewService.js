@@ -110,6 +110,7 @@ function getOverview(carnet, options) {
   return {
     domains: stats,
     unknownDomains: unknownDomains,
+    filtered: filtreDomaines !== null,
     totalContacts: totalContacts,
     totalDomains: stats.length,
     lastContactDate: globalLastDate,
@@ -178,6 +179,11 @@ function formatOverview(overview) {
     + overview.lastContactFormatted.padEnd(wDate) + ' | '
     + overview.totalDomains + ' domaine(s)';
   lignes.push(totalLigne);
+
+  if (overview.filtered) {
+    lignes.push('');
+    lignes.push('Pourcentages calculés sur les domaines sélectionnés, pas sur tout le carnet.');
+  }
 
   return lignes.join('\n');
 }
