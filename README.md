@@ -69,7 +69,7 @@ Une commande peut aussi être donnée directement après `node src/cli/index.js`
 - Les valeurs avec espaces s'écrivent sans guillemets pour `--set`, `--add-note` et `--p` (`--set fonction Directeur commercial`). Des guillemets simples ou doubles servent pour les chemins qui contiennent des espaces.
 - Les questions posées par le logiciel (confirmations, doublons, champs manquants) s'adressent à l'utilisateur ; avec une entrée redirigée, elles lisent les lignes suivantes du fichier.
 - Code de sortie du programme : `0` si toutes les commandes ont réussi, `1` si l'une a échoué. Au lancement avec un fichier, ou avec `import <fichier.vcf>`, le code de l'erreur est renvoyé (`2` fichier introuvable ou illisible, `3` format invalide).
-- `exit` (ou `quit`) demande confirmation s'il reste des modifications non sauvegardées.
+- `exit` (ou `quit`) demande confirmation s'il reste des modifications non sauvegardées. Un simple `load` dans un carnet vide n'en est pas une.
 
 ## Aide intégrée
 
