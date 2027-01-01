@@ -128,8 +128,9 @@ test('app : load → edit → save dans la même session, état « non sauvegard
   const app = createApp({ io, today: new Date(2026, 11, 2) });
   assert.equal(app.isDirty(), false);
   assert.equal((await app.execute(`load "${path.join(FIX, 'valide.txt')}"`)).code, 0);
-  assert.equal(app.isDirty(), true);
+  assert.equal(app.isDirty(), false);
   assert.equal((await app.execute('edit 1 --add-note Rendez-vous fixé')).code, 0);
+  assert.equal(app.isDirty(), true);
   assert.equal((await app.execute(`save --path "${target}"`)).code, 0);
   assert.equal(app.isDirty(), false);
   assert.match(require('node:fs').readFileSync(target, 'utf8'), /Remarque : .*; 02\/12\/26 : Rendez-vous fixé\r\n/);
@@ -138,13 +139,39 @@ test('app : load → edit → save dans la même session, état « non sauvegard
 test('app : exit demande confirmation s\'il reste des modifications', async () => {
   const io = fakeIO(['n', 'o']);
   const app = createApp({ io });
-  await app.execute(`load ${path.join(FIX, 'valide.txt')}`);
+  await app.execute(`load "${path.join(FIX, 'valide.txt')}"`);
+  await app.execute('edit 1 --add-note Rendez-vous fixé');
   assert.equal((await app.execute('exit')).exit, false);
   assert.match(io.questions[0], /pas été sauvegardées/);
   assert.equal((await app.execute('quit')).exit, true);
 
   const clean = createApp({ io: fakeIO() });
   assert.equal((await clean.execute('exit')).exit, true);
+});
+
+test('app : exit ne demande rien après un load dans un carnet vide', async () => {
+  const io = fakeIO();
+  const app = createApp({ io });
+  assert.equal((await app.execute(`load "${path.join(FIX, 'valide.txt')}"`)).code, 0);
+  assert.equal((await app.execute('exit')).exit, true);
+  assert.deepEqual(io.questions, []);
+});
+
+test('app : exit demande confirmation après un import ou un load ajouté à un carnet rempli', async () => {
+  const data = path.join(__dirname, '..', 'data');
+
+  const ioImport = fakeIO(['o', 'n']);
+  const appImport = createApp({ io: ioImport });
+  assert.equal((await appImport.execute(`import "${path.join(data, 'contacts_valides.vcf')}"`)).code, 0);
+  assert.equal((await appImport.execute('exit')).exit, false);
+  assert.match(ioImport.questions.at(-1), /pas été sauvegardées/);
+
+  const ioLoad = fakeIO(['n']);
+  const appLoad = createApp({ io: ioLoad });
+  await appLoad.execute(`load "${path.join(data, 'baseprospect_valide.txt')}"`);
+  assert.equal((await appLoad.execute(`load "${path.join(data, 'baseprospect_anomalies.txt')}"`)).code, 0);
+  assert.equal((await appLoad.execute('exit')).exit, false);
+  assert.match(ioLoad.questions.at(-1), /pas été sauvegardées/);
 });
 
 test('app : options de list/timeline/overview/export lues et transmises aux actions', async () => {

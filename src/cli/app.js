@@ -110,7 +110,11 @@ function createApp({ io, today, actions = {} } = {}) {
       if (positionals.length !== 1) errors.push('un seul fichier attendu (mettez le chemin entre guillemets s\'il contient des espaces).');
       if (errors.length) return usageError(errors, 'load <fichier>');
       // SF08 : si le carnet n'est pas vide, chaque contact ajouté passe par la gestion des doublons (SF04).
-      return loadAction(positionals[0], carnet, { beforeAdd: makeDuplicateHook(io) }, io);
+      const wasEmpty = carnet.isEmpty();
+      const code = await loadAction(positionals[0], carnet, { beforeAdd: makeDuplicateHook(io) }, io);
+      // Carnet vide au départ : son contenu est celui du fichier, il n'y a rien à sauvegarder.
+      if (code === 0 && wasEmpty) session.savedRevision = carnet.revision;
+      return code;
     });
 
   program
